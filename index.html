@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Woody Calculus – IBP Type 2 (Tabular)</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <style>
+    :root{
+      --bg:#0c1424; --panel:#12223f; --ink:#cfe1ff; --muted:#87a2d6;
+      --accent:#2ae08a; --accent2:#ff5d5d;
+      --chip:#0e1a30; --chip-b:#29406f; --slot:#0e1a30; --slot-b:#35528f;
+      --btn:#0e1a30; --btn-b:#2a4578; --btn-t:#cfe1ff; --btn-h:#18305a;
+    }
+    html,body{background:var(--bg); color:var(--ink); font:500 16px/1.5 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial}
+    .wrap{max-width:980px; margin:40px auto; padding:16px}
+    h1{font-weight:800; letter-spacing:.2px; margin:0}
+    h4{color:var(--muted); margin:8px 0 12px}
+    .controls{display:flex; gap:12px; align-items:center; margin-bottom:8px; flex-wrap:wrap}
+    .btn{background:var(--btn); border:1px solid var(--btn-b); color:var(--btn-t);
+         border-radius:10px; padding:6px 10px; cursor:pointer; font-weight:700}
+    .btn:hover{background:var(--btn-h)}
+    .badge{font-size:13px; color:var(--muted)}
+    .card{background:var(--panel); border:1px solid #223a68; border-radius:14px; padding:18px; position:relative; overflow:visible}
+    .cols{display:grid; grid-template-columns:140px 1fr 1fr; gap:14px; margin-top:10px}
+    .col{border:1px dashed #2b4476; border-radius:12px; padding:14px}
+    .slots{display:grid; gap:12px}
+    .slot{height:44px; border-radius:10px; border:2px dashed var(--slot-b); background:var(--slot);
+          display:flex; align-items:center; justify-content:center; transition: box-shadow .18s ease, background .18s ease}
+    .slot.flash-ok{ box-shadow:0 0 0 2px var(--accent) inset, 0 0 14px rgba(42,224,138,.55); }
+    .slot.flash-bad{ box-shadow:0 0 0 2px var(--accent2) inset, 0 0 14px rgba(255,93,93,.55); }
+    .chip{display:inline-flex; align-items:center; justify-content:center; height:34px; padding:0 14px; border:2px solid var(--chip-b);
+          border-radius:999px; background:var(--chip); margin:8px; cursor:grab}
+    .chip.locked{opacity:.9; cursor:default}
+    .pool{margin-top:14px; border:1px solid #223a68; border-radius:12px; padding:8px}
+    .row{display:flex; align-items:center; gap:8px}
+    .mj{font-size:18px}
+    .small{font-size:14px; color:var(--muted)}
+    .label{font-weight:700; margin-bottom:8px}
+    .resultSlots{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px}
+    .diags{margin-top:10px; border-left:3px solid #2b4476; padding-left:12px}
+    .chip.red{border-color:#8a2a2a; background:#2a0e0e; color:#ffb0b0}
+    .chip.green{border-color:#256642; background:#0e2a1c; color:#b8ffd9}
+    .resultSlots .slot:nth-child(1) .chip{ color:#b8ffd9; border-color:#256642; background:#0e2a1c; }
+    .resultSlots .slot:nth-child(2) .chip{ color:#b8ffd9; border-color:#256642; background:#0e2a1c; }
+    .resultSlots .slot:nth-child(3) .chip{ color:#ffb0b0; border-color:#8a2a2a; background:#2a0e0e; }
+    svg#arrows{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+    .lpath{stroke:var(--accent); stroke-width:4; fill:none}
+    .rpath{stroke:var(--accent2); stroke-width:4; fill:none}
+    html, body, .wrap, .card, .cols, .col, .pool, .slot, h1, h4, p {
+      -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; touch-action: manipulation;
+    }
+    .chip{ -webkit-user-select:none; user-select:none; touch-action:none; }
+    .chip .mj, .chip .mjx-container{ pointer-events:none; }
+    #final{ margin-top:16px; padding:12px 14px; border-radius:12px; border:1px solid #28467e; background:#0f1c35;}
+    #final .label{margin-bottom:6px}
+  </style>
+  <script>
+    window.MathJax = { tex: {inlineMath:[['$','$'],['\\(','\\)']]}, svg:{scale:1} };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="controls">
+      <h1>Woody Calculus – IBP Type 2 (Tabular)</h1>
+      <button class="btn" id="prevBtn">◀ Prev</button>
+      <button class="btn" id="nextBtn">Next ▶</button>
+      <button class="btn" id="resetBtn">Reset</button>
+      <span class="badge" id="pBadge"></span>
+      <label style="font-size:14px;color:var(--muted)"><input id="soundToggle" type="checkbox" checked> Sound</label>
+    </div>
+    <h4>3 rows. Green diagonals on rows 1–2 (over and down). Row 3 has a <span style="color:#ff8080">red</span> straight-across arrow; then solve for $I$ and show the closed form.</h4>
+    <div class="card" id="card">
+      <svg id="arrows" preserveAspectRatio="none"></svg>
+      <div class="row"><div id="prompt" class="mj"></div></div>
+      <div class="cols">
+        <div class="col">
+          <div class="label">Signs</div>
+          <div class="slots" id="sCol"></div>
+        </div>
+        <div class="col">
+          <div class="label">u (differentiate ↓)</div>
+          <div class="slots" id="uCol"></div>
+        </div>
+        <div class="col">
+          <div class="label">dv (integrate ↓)</div>
+          <div class="slots" id="vCol"></div>
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <div class="label">Result: $I = \int e^{ax}\,\text{trig}(bx)\,dx =$</div>
+        <div class="resultSlots" id="resultRow"></div>
+        <div class="small">+C</div>
+      </div>
+      <div class="diags">
+        <div class="label">Diagonals (drag in order):</div>
+        <div id="diagRow"></div>
+      </div>
+      <div id="final" style="display:none">
+        <div class="label">Final Answer (solved for $I$):</div>
+        <div id="finalTex" class="mj"></div>
+      </div>
+      <div class="pool" id="pool"></div>
+    </div>
+  </div>
+</body>
+</html>
